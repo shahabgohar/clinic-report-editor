@@ -21,6 +21,7 @@ ONLYOFFICE is a trademark of Ascensio System SIA. This version doesn't use its l
 | 22 December 2026 | The "opened with Track Changes" tip isn't shown; the right-hand panel's Shape, Text Art and Mail Merge buttons are hidden; the checker's line is amber for a possible error and red for a definite one | `patches/tips.js`, `patches/clean-toolbar.css`, `patches/check-marks.js` |
 | 22 December 2026 | Deleting is real, as in Google Docs: with tracked changes on, deleted, cut or typed-over words go at once for everyone instead of staying crossed out; added words are still tracked | `patches/real-deletions.js`: one file added to the word editor |
 | 22 December 2026 | Fonts, themes and script caches made when the image is built, not at every start, so the service no longer restarts itself about 90 seconds after starting | `Dockerfile`: ONLYOFFICE's own scripts, run at build time |
+| 22 December 2026 | Two free fonts added, so documents that use them show and print in them: Urbanist (SIL Open Font License 1.1, Copyright 2024 The Urbanist Project Authors, from its release 1.330) and Roboto (Apache License 2.0, from Ubuntu's `fonts-roboto-unhinted` package) | `fonts/urbanist/`: the font files with their licence, `OFL.txt`; `Dockerfile`: both put among the system's fonts before the font caches are made |
 
 ONLYOFFICE's own files are used as they are, except the title and two lines in the word editor's page
 (`index.html`), which load the style sheet and the two scripts, and four words in its English translation

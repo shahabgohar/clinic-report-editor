@@ -13,6 +13,8 @@ docker run -d -p 127.0.0.1:8080:80 -e JWT_ENABLED=true -e JWT_SECRET=... clinic-
 It takes the same settings and the same API calls as the official image. Only the word editor is
 changed; the spreadsheet, presentation, PDF and form editors inside the image are ONLYOFFICE's own.
 
+Besides ONLYOFFICE's own fonts it has Urbanist (`fonts/urbanist/`, SIL Open Font License 1.1, its licence
+beside it) and Roboto (Ubuntu's package, Apache License 2.0), which the clinic's templates use.
 The fonts are set up when the image is built, so it is ready in seconds. If you mount extra fonts into
 `/var/www/onlyoffice/Data/custom-fonts`, start it with `-e GENERATE_FONTS=true` to set them up again
 (the service then restarts itself once, about 90 seconds after starting).

@@ -35,7 +35,9 @@ COPY --chown=ds:ds --chmod=444 patches/notice.js patches/tips.js ${OO}/web-apps/
 # What is needed to build this version again, offered to everyone who uses it (AGPL section 13).
 COPY --chown=ds:ds --chmod=444 source-page/index.html LICENSE.txt NOTICE.md README.md Dockerfile add-file.py set-words.py ${OO}/web-apps/modified-source/
 COPY --chown=ds:ds --chmod=444 patches/ ${OO}/web-apps/modified-source/patches/
-RUN set -e; chmod 555 ${OO}/web-apps/modified-source ${OO}/web-apps/modified-source/patches; \
+COPY --chown=ds:ds --chmod=444 fonts/ ${OO}/web-apps/modified-source/fonts/
+RUN set -e; chmod 555 ${OO}/web-apps/modified-source ${OO}/web-apps/modified-source/patches \
+      ${OO}/web-apps/modified-source/fonts ${OO}/web-apps/modified-source/fonts/urbanist; \
     cd ${OO}/web-apps/apps/documenteditor/main; \
     sed -i -e 's#<title>[^<]*</title>#<title>Report editor</title>#' \
       -e 's#</head>#<link rel="stylesheet" href="resources/css/clean-toolbar.css"><script defer src="notice.js"></script><script defer src="tips.js"></script></head>#' index.html; \
@@ -43,6 +45,15 @@ RUN set -e; chmod 555 ${OO}/web-apps/modified-source ${OO}/web-apps/modified-sou
     grep -q MarkCheckedWords ${OO}/sdkjs/word/sdk-all.js; grep -q keptTyping ${OO}/sdkjs/word/sdk-all.js; \
     grep -q asOrdinaryText ${OO}/sdkjs/word/sdk-all.js; grep -q asc_onReportEditorLockedPart ${OO}/sdkjs/word/sdk-all.js; grep -q whileRemoving ${OO}/sdkjs/word/sdk-all.js; \
     chmod u+w locale/en.json; python3 ${OO}/web-apps/modified-source/set-words.py locale/en.json ${OO}/web-apps/modified-source/patches/words-en.json; chmod 444 locale/en.json
+
+# The free fonts the clinic's Word templates use that the official image hasn't got, so their documents
+# show and print in them: Urbanist (SIL Open Font License 1.1, the four styles from its authors' release
+# 1.330, with its licence, in fonts/urbanist) and Roboto (Apache License 2.0, Ubuntu's own package, which
+# brings its licence). Step 3 below finds both among the system's fonts.
+COPY --chmod=444 fonts/urbanist/ /usr/share/fonts/truetype/urbanist/
+RUN set -e; chmod 555 /usr/share/fonts/truetype/urbanist; \
+    apt-get update; apt-get install -y --no-install-recommends fonts-roboto-unhinted; rm -rf /var/lib/apt/lists/*; \
+    test -f /usr/share/fonts/truetype/urbanist/Urbanist-Regular.ttf; find /usr/share/fonts -name Roboto-Regular.ttf | grep -q .
 
 # 3. The fonts, themes and script caches made now, not at every start. ONLYOFFICE's start script makes them and
 # then restarts its service, about 90 seconds in, and whatever was typed before that was lost. With custom fonts
