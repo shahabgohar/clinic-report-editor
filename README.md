@@ -29,6 +29,12 @@ Send the whole list each time; an empty list clears it. `paragraphId` is `ApiPar
 `start` counts the paragraph's characters as it reads now, without words deleted while changes are
 tracked. The line shows on that person's screen only: it isn't saved, printed or sent to anyone.
 
+## Black text while writing
+
+With tracked changes on, set `editorConfig.customization.review.reviewDisplay` to `"simple"`: everyone's
+words are then drawn in black ("Black text" in the Display Mode menu), and "Who wrote what" (Markup)
+shows each writer's colour. A person's own choice in that menu is remembered by their browser.
+
 ## Moving to a new ONLYOFFICE version
 
 Change the three version lines at the top of the `Dockerfile` and the version in `patches/notice.js`,

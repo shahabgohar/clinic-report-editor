@@ -18,9 +18,10 @@ RUN git clone -q --depth 1 --filter=blob:none --sparse --branch v${OO_VERSION}.$
       https://github.com/ONLYOFFICE/sdkjs.git /sdkjs \
  && cd /sdkjs && git sparse-checkout set word common build configs vendor cell slide pdf visio
 COPY add-file.py /add-file.py
-COPY patches/check-marks.js patches/keep-typing.js /sdkjs/word/
+COPY patches/check-marks.js patches/keep-typing.js patches/black-text.js /sdkjs/word/
 RUN python /add-file.py /sdkjs/configs/word.json word/check-marks.js \
  && python /add-file.py /sdkjs/configs/word.json word/keep-typing.js \
+ && python /add-file.py /sdkjs/configs/word.json word/black-text.js \
  && cd /sdkjs && PRODUCT_VERSION=${OO_VERSION} BUILD_NUMBER=${OO_BUILD} python build/build.py --product word \
  && cd deploy/sdkjs/word && gzip -k9 sdk-all.js sdk-all-min.js
 
@@ -34,7 +35,7 @@ COPY --from=word-editor --chown=ds:ds --chmod=444 /sdkjs/deploy/sdkjs/word/ ${OO
 COPY --chown=ds:ds --chmod=444 patches/clean-toolbar.css ${OO}/web-apps/apps/documenteditor/main/resources/css/clean-toolbar.css
 COPY --chown=ds:ds --chmod=444 patches/notice.js ${OO}/web-apps/apps/documenteditor/main/notice.js
 # What is needed to build this version again, offered to everyone who uses it (AGPL section 13).
-COPY --chown=ds:ds --chmod=444 source-page/index.html LICENSE.txt NOTICE.md README.md Dockerfile add-file.py ${OO}/web-apps/modified-source/
+COPY --chown=ds:ds --chmod=444 source-page/index.html LICENSE.txt NOTICE.md README.md Dockerfile add-file.py set-words.py ${OO}/web-apps/modified-source/
 COPY --chown=ds:ds --chmod=444 patches/ ${OO}/web-apps/modified-source/patches/
 RUN set -e; chmod 555 ${OO}/web-apps/modified-source ${OO}/web-apps/modified-source/patches; \
     cd ${OO}/web-apps/apps/documenteditor/main; \
@@ -42,13 +43,16 @@ RUN set -e; chmod 555 ${OO}/web-apps/modified-source ${OO}/web-apps/modified-sou
       -e 's#</head>#<link rel="stylesheet" href="resources/css/clean-toolbar.css"><script defer src="notice.js"></script></head>#' index.html; \
     grep -q '<title>Report editor</title>' index.html; grep -q clean-toolbar.css index.html; grep -q notice.js index.html; \
     grep -q MarkCheckedWords ${OO}/sdkjs/word/sdk-all.js; grep -q keptTyping ${OO}/sdkjs/word/sdk-all.js; \
-    gzip -kf9 index.html
+    grep -q asOrdinaryText ${OO}/sdkjs/word/sdk-all.js; \
+    chmod u+w locale/en.json; python3 ${OO}/web-apps/modified-source/set-words.py locale/en.json ${OO}/web-apps/modified-source/patches/words-en.json; chmod 444 locale/en.json
 
 # 3. The fonts, themes and script caches made now, not at every start. ONLYOFFICE's start script makes them and
 # then restarts its service, about 90 seconds in, and whatever was typed before that was lost. With custom fonts
 # mounted at start, set GENERATE_FONTS=true to make them again.
+# The compressed twins nginx serves are made here too, as ONLYOFFICE's documentserver-static-gzip does at start.
 RUN set -e; documentserver-generate-allfonts.sh true; cd ${OO}; \
-    find ./fonts -type f ! -name "*.*" -exec gzip -kf9 {} \; ; \
-    gzip -kf9 sdkjs/common/AllFonts.js sdkjs/slide/themes/themes.js; \
-    find sdkjs/common/Images -type f \( -name "*.js" -o -name "*.json" -o -name "*.bin" -o -name "*.svg" \) -exec gzip -kf9 {} \;
+    find ./sdkjs ./web-apps ./sdkjs-plugins ./dictionaries -type f \( -name "*.js" -o -name "*.json" -o -name "*.htm" \
+      -o -name "*.html" -o -name "*.css" -o -name "*.bin" -o -name "*.wasm" -o -name "*.dic" -o -name "*.aff" -o -name "*.svg" \) \
+      -exec gzip -kf9 {} + ; \
+    find ./fonts -type f ! -name "*.*" -exec gzip -kf9 {} +
 ENV GENERATE_FONTS=false

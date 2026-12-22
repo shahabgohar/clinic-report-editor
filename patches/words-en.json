@@ -1,0 +1,6 @@
+{
+  "Common.Views.ReviewChanges.txtMarkupSimpleCap": "Black text",
+  "Common.Views.ReviewChanges.txtMarkupSimple": "Everyone's words in black {0}",
+  "Common.Views.ReviewChanges.txtMarkupCap": "Who wrote what",
+  "Common.Views.ReviewChanges.txtMarkup": "Each writer's words in their own colour {0}"
+}
