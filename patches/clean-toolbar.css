@@ -29,6 +29,9 @@
 .panel[data-tab="view"] .group:has(#slot-chk-toolbar, #slot-chk-leftmenu, #slot-chk-rulers),
 .panel[data-tab="view"] .separator:is(.separator-theme, .separator-rulers) { display: none !important; }
 
+/* The right-hand panel's Shape, Text Art and Mail Merge buttons. */
+#id-right-menu-shape, #id-right-menu-textart, #id-right-menu-mail-merge { display: none !important; }
+
 /* ONLYOFFICE's logo is its trademark, and its policy says a modified version must have its own look. */
 #header-logo, .asc-about-office { display: none !important; }
 .theme-light { --toolbar-header-document: #16325c !important; }

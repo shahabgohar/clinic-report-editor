@@ -8,8 +8,9 @@
  * person's screen. Nothing is written into the document, saved, printed or sent to other people.
  *
  * A plugin sends the words with one new call, the whole list each time (an empty list clears them):
- *   Asc.plugin.executeMethod("MarkCheckedWords", [[{id, paragraphId, start, length, words}]], done)
- * paragraphId is ApiParagraph.GetInternalId(). The answer is how many lines are now drawn.
+ *   Asc.plugin.executeMethod("MarkCheckedWords", [[{id, paragraphId, start, length, words, kind}]], done)
+ * paragraphId is ApiParagraph.GetInternalId(). kind "possible" draws the line in amber; anything else
+ * (a definite error) in red. The answer is how many lines are now drawn.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
@@ -18,6 +19,8 @@
 	"use strict";
 
 	const HANDLER = "report-check";
+
+	let kinds = {}; // the kind of each line now drawn, by its id
 
 	function Edge(mark, isStart)
 	{
@@ -182,7 +185,7 @@
 
 			let first = at[start], last = at[start + words.length - 1];
 			marks.push({
-				id : String(item["id"]), paragraph : paragraph,
+				id : String(item["id"]), paragraph : paragraph, kind : String(item["kind"] || ""),
 				startRun : first.run, startPos : first.pos,
 				endRun : last.run, endPos : last.pos + 1
 			});
@@ -190,6 +193,8 @@
 		});
 
 		this.marks = marks;
+		kinds = {};
+		marks.forEach(function(mark) { kinds[mark.id] = mark.kind; });
 		changed.forEach(function(paragraph) { paragraph.ReDraw(); });
 		return marks.length;
 	};
@@ -198,6 +203,12 @@
 	CDocument.prototype.InitCustomTextAnnotator = function() { this.ReportCheckMarks = new CheckMarks(this); };
 	CDocument.prototype.GetCustomTextAnnotator  = function() { return this.ReportCheckMarks || null; };
 	CDocument.prototype.GetCustomMarks          = function() { return this.ReportCheckMarks || null; };
+
+	const COLOURS = {possible : [217, 119, 6], definite : [217, 45, 32]};
+	function colourOf(rangeId)
+	{
+		return COLOURS[kinds[rangeId]] || COLOURS.definite;
+	}
 
 	let drawOther = AscCommon.CGraphics.prototype.drawCustomRange;
 	AscCommon.CGraphics.prototype.drawCustomRange = function(handlerId, rangeId, x0, y0, w, h, baseLine)
@@ -209,8 +220,8 @@
 		if (grid)
 			this.SetIntegerGrid(false);
 
-		let y = baseLine + 0.65, step = 0.6, wave = 0.55, up = false;
-		this.p_color(217, 45, 32, 255);
+		let y = baseLine + 0.65, step = 0.6, wave = 0.55, up = false, colour = colourOf(rangeId);
+		this.p_color(colour[0], colour[1], colour[2], 255);
 		this.p_width(330);
 		this._s();
 		this._m(x0, y);

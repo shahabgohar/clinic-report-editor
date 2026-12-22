@@ -16,9 +16,12 @@ ONLYOFFICE is a trademark of Ascensio System SIA. This version doesn't use its l
 | 22 December 2026 | These notices in the editor, its own name, and links to the licence and the source | `patches/notice.js`: one script added |
 | 22 December 2026 | With two or more people in a document, what is typed while the editor waits for a lock (after Enter, bold and the like) is kept and typed in order when the answer comes, instead of being thrown away; a key the server refuses is pressed again | `patches/keep-typing.js`: one file added to the word editor, wrapping five of its functions |
 | 22 December 2026 | In the Simple Markup view, words people added are drawn like the rest of the text (no writer's colour, no underline); Markup still shows each writer's colour, and the pages are drawn again on a switch. The two views are called "Black text" and "Who wrote what" in the English menu | `patches/black-text.js`: one file added to the word editor; `patches/words-en.json` and `set-words.py`: four of the English menu's words |
+| 22 December 2026 | Formatting part of someone's words (bold, say) keeps those words as that person's, as they were; the formatting is still tracked as the formatter's | `patches/keep-writer.js`: one file added to the word editor |
+| 22 December 2026 | Typing in a part a content control locks shows a tip by the cursor, in ONLYOFFICE's own tip style, instead of nothing | `patches/locked-parts.js`: one file added to the word editor; `patches/tips.js`: one script added to the word editor's page |
+| 22 December 2026 | The "opened with Track Changes" tip isn't shown; the right-hand panel's Shape, Text Art and Mail Merge buttons are hidden; the checker's line is amber for a possible error and red for a definite one | `patches/tips.js`, `patches/clean-toolbar.css`, `patches/check-marks.js` |
 | 22 December 2026 | Fonts, themes and script caches made when the image is built, not at every start, so the service no longer restarts itself about 90 seconds after starting | `Dockerfile`: ONLYOFFICE's own scripts, run at build time |
 
 ONLYOFFICE's own files are used as they are, except the title and two lines in the word editor's page
-(`index.html`), which load the style sheet and the script, and four words in its English translation
+(`index.html`), which load the style sheet and the two scripts, and four words in its English translation
 file (`locale/en.json`). The word editor (`sdkjs/word`) is put
 together again from ONLYOFFICE's public source, so its files are larger than the official ones.

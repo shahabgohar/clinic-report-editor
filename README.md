@@ -21,13 +21,19 @@ The fonts are set up when the image is built, so it is ready in seconds. If you 
 
 ```js
 Asc.plugin.executeMethod("MarkCheckedWords", [[
-  { id: "1", paragraphId: "0_42", start: 14, length: 2, words: "32" }
+  { id: "1", paragraphId: "0_42", start: 14, length: 2, words: "32", kind: "definite" }
 ]], function (count) { /* how many lines are drawn */ });
 ```
 
-Send the whole list each time; an empty list clears it. `paragraphId` is `ApiParagraph.GetInternalId()`.
+Send the whole list each time; an empty list clears it. `kind` "possible" draws the line in amber,
+anything else in red. `paragraphId` is `ApiParagraph.GetInternalId()`.
 `start` counts the paragraph's characters as it reads now, without words deleted while changes are
 tracked. The line shows on that person's screen only: it isn't saved, printed or sent to anyone.
+
+## A tip in locked parts
+
+Typing in a part a content control locks (`sdtContentLocked` or `contentLocked`) shows "This part comes
+from the template, so it can't be changed here." by the cursor for four seconds.
 
 ## Black text while writing
 
