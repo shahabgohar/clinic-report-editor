@@ -18,8 +18,8 @@ RUN git clone -q --depth 1 --filter=blob:none --sparse --branch v${OO_VERSION}.$
       https://github.com/ONLYOFFICE/sdkjs.git /sdkjs \
  && cd /sdkjs && git sparse-checkout set word common build configs vendor cell slide pdf visio
 COPY add-file.py /add-file.py
-COPY patches/check-marks.js patches/keep-typing.js patches/black-text.js patches/keep-writer.js patches/locked-parts.js /sdkjs/word/
-RUN for f in check-marks keep-typing black-text keep-writer locked-parts; do python /add-file.py /sdkjs/configs/word.json word/$f.js; done \
+COPY patches/check-marks.js patches/keep-typing.js patches/black-text.js patches/keep-writer.js patches/locked-parts.js patches/real-deletions.js /sdkjs/word/
+RUN for f in check-marks keep-typing black-text keep-writer locked-parts real-deletions; do python /add-file.py /sdkjs/configs/word.json word/$f.js; done \
  && cd /sdkjs && PRODUCT_VERSION=${OO_VERSION} BUILD_NUMBER=${OO_BUILD} python build/build.py --product word \
  && cd deploy/sdkjs/word && gzip -k9 sdk-all.js sdk-all-min.js
 
@@ -41,7 +41,7 @@ RUN set -e; chmod 555 ${OO}/web-apps/modified-source ${OO}/web-apps/modified-sou
       -e 's#</head>#<link rel="stylesheet" href="resources/css/clean-toolbar.css"><script defer src="notice.js"></script><script defer src="tips.js"></script></head>#' index.html; \
     grep -q '<title>Report editor</title>' index.html; grep -q clean-toolbar.css index.html; grep -q notice.js index.html; grep -q tips.js index.html; \
     grep -q MarkCheckedWords ${OO}/sdkjs/word/sdk-all.js; grep -q keptTyping ${OO}/sdkjs/word/sdk-all.js; \
-    grep -q asOrdinaryText ${OO}/sdkjs/word/sdk-all.js; grep -q asc_onReportEditorLockedPart ${OO}/sdkjs/word/sdk-all.js; \
+    grep -q asOrdinaryText ${OO}/sdkjs/word/sdk-all.js; grep -q asc_onReportEditorLockedPart ${OO}/sdkjs/word/sdk-all.js; grep -q whileRemoving ${OO}/sdkjs/word/sdk-all.js; \
     chmod u+w locale/en.json; python3 ${OO}/web-apps/modified-source/set-words.py locale/en.json ${OO}/web-apps/modified-source/patches/words-en.json; chmod 444 locale/en.json
 
 # 3. The fonts, themes and script caches made now, not at every start. ONLYOFFICE's start script makes them and

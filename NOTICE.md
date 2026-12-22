@@ -19,6 +19,7 @@ ONLYOFFICE is a trademark of Ascensio System SIA. This version doesn't use its l
 | 22 December 2026 | Formatting part of someone's words (bold, say) keeps those words as that person's, as they were; the formatting is still tracked as the formatter's | `patches/keep-writer.js`: one file added to the word editor |
 | 22 December 2026 | Typing in a part a content control locks shows a tip by the cursor, in ONLYOFFICE's own tip style, instead of nothing | `patches/locked-parts.js`: one file added to the word editor; `patches/tips.js`: one script added to the word editor's page |
 | 22 December 2026 | The "opened with Track Changes" tip isn't shown; the right-hand panel's Shape, Text Art and Mail Merge buttons are hidden; the checker's line is amber for a possible error and red for a definite one | `patches/tips.js`, `patches/clean-toolbar.css`, `patches/check-marks.js` |
+| 22 December 2026 | Deleting is real, as in Google Docs: with tracked changes on, deleted, cut or typed-over words go at once for everyone instead of staying crossed out; added words are still tracked | `patches/real-deletions.js`: one file added to the word editor |
 | 22 December 2026 | Fonts, themes and script caches made when the image is built, not at every start, so the service no longer restarts itself about 90 seconds after starting | `Dockerfile`: ONLYOFFICE's own scripts, run at build time |
 
 ONLYOFFICE's own files are used as they are, except the title and two lines in the word editor's page

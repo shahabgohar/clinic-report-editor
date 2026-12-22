@@ -30,6 +30,12 @@ anything else in red. `paragraphId` is `ApiParagraph.GetInternalId()`.
 `start` counts the paragraph's characters as it reads now, without words deleted while changes are
 tracked. The line shows on that person's screen only: it isn't saved, printed or sent to anyone.
 
+## Deleting is real
+
+With tracked changes on, ONLYOFFICE keeps deleted words on the page, crossed out, until someone accepts
+the deletion. This copy deletes them at once, as Google Docs does; added words are still tracked, so
+each word keeps its writer. Keep earlier versions of the document if the deleted words matter.
+
 ## A tip in locked parts
 
 Typing in a part a content control locks (`sdtContentLocked` or `contentLocked`) shows "This part comes
