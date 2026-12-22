@@ -1,0 +1,36 @@
+# Report editor
+
+A modified version of ONLYOFFICE Docs Community Edition, for writing clinical reports in a web app.
+Three small patches on one fixed official version. `NOTICE.md` lists them with their dates.
+
+## Build and run
+
+```
+docker build -t clinic-report-editor:10.0.0.1-1 .
+docker run -d -p 127.0.0.1:8080:80 -e JWT_ENABLED=true -e JWT_SECRET=... clinic-report-editor:10.0.0.1-1
+```
+
+It takes the same settings and the same API calls as the official image. Only the word editor is
+changed; the spreadsheet, presentation, PDF and form editors inside the image are ONLYOFFICE's own.
+
+## The red line, for plugins
+
+```js
+Asc.plugin.executeMethod("MarkCheckedWords", [[
+  { id: "1", paragraphId: "0_42", start: 14, length: 2, words: "32" }
+]], function (count) { /* how many lines are drawn */ });
+```
+
+Send the whole list each time; an empty list clears it. `paragraphId` is `ApiParagraph.GetInternalId()`.
+`start` counts the paragraph's characters as it reads now, without words deleted while changes are
+tracked. The line shows on that person's screen only: it isn't saved, printed or sent to anyone.
+
+## Moving to a new ONLYOFFICE version
+
+Change the three version lines at the top of the `Dockerfile` and the version in `patches/notice.js`,
+`NOTICE.md` and `source-page/index.html`, build, and test. The build stops if a patch is missing.
+
+## Licence
+
+GNU AGPL version 3 with ONLYOFFICE's additional terms (`LICENSE.txt`). ONLYOFFICE is a trademark of
+Ascensio System SIA. This version is not made, approved or endorsed by Ascensio System SIA.

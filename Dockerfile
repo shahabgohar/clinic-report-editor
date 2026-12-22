@@ -1,0 +1,44 @@
+# Report editor: a modified version of ONLYOFFICE Docs Community Edition.
+# Small patches on one fixed official version, not a fork. NOTICE.md says what is changed.
+#
+#   docker build -t clinic-report-editor:10.0.0.1-1 .
+#
+# To move to a new ONLYOFFICE version, change these three together, rebuild and test. OO_BUILD is the
+# build number the image reports in Help > About ("Version 10.0.0.169"), and the tag of its source.
+ARG OO_VERSION=10.0.0
+ARG OO_BUILD=169
+ARG OO_IMAGE=onlyoffice/documentserver:10.0.0.1
+
+# 1. The word editor, put together again from ONLYOFFICE's open source with our one extra file.
+FROM python:3.13-alpine AS word-editor
+ARG OO_VERSION
+ARG OO_BUILD
+RUN apk add --no-cache git gzip
+RUN git clone -q --depth 1 --filter=blob:none --sparse --branch v${OO_VERSION}.${OO_BUILD} \
+      https://github.com/ONLYOFFICE/sdkjs.git /sdkjs \
+ && cd /sdkjs && git sparse-checkout set word common build configs vendor cell slide pdf visio
+COPY add-file.py /add-file.py
+COPY patches/check-marks.js /sdkjs/word/check-marks.js
+RUN python /add-file.py /sdkjs/configs/word.json word/check-marks.js \
+ && cd /sdkjs && PRODUCT_VERSION=${OO_VERSION} BUILD_NUMBER=${OO_BUILD} python build/build.py --product word \
+ && cd deploy/sdkjs/word && gzip -k9 sdk-all.js sdk-all-min.js
+
+# 2. The official image with that word editor, a cleaner toolbar and the notices the licence asks for.
+FROM ${OO_IMAGE}
+LABEL org.opencontainers.image.title="Report editor" \
+      org.opencontainers.image.description="A modified version of ONLYOFFICE Docs Community Edition by Ascensio System SIA" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+ENV OO=/var/www/onlyoffice/documentserver
+COPY --from=word-editor --chown=ds:ds --chmod=444 /sdkjs/deploy/sdkjs/word/ ${OO}/sdkjs/word/
+COPY --chown=ds:ds --chmod=444 patches/clean-toolbar.css ${OO}/web-apps/apps/documenteditor/main/resources/css/clean-toolbar.css
+COPY --chown=ds:ds --chmod=444 patches/notice.js ${OO}/web-apps/apps/documenteditor/main/notice.js
+# What is needed to build this version again, offered to everyone who uses it (AGPL section 13).
+COPY --chown=ds:ds --chmod=444 source-page/index.html LICENSE.txt NOTICE.md README.md Dockerfile add-file.py ${OO}/web-apps/modified-source/
+COPY --chown=ds:ds --chmod=444 patches/ ${OO}/web-apps/modified-source/patches/
+RUN set -e; chmod 555 ${OO}/web-apps/modified-source ${OO}/web-apps/modified-source/patches; \
+    cd ${OO}/web-apps/apps/documenteditor/main; \
+    sed -i -e 's#<title>[^<]*</title>#<title>Report editor</title>#' \
+      -e 's#</head>#<link rel="stylesheet" href="resources/css/clean-toolbar.css"><script defer src="notice.js"></script></head>#' index.html; \
+    grep -q '<title>Report editor</title>' index.html; grep -q clean-toolbar.css index.html; grep -q notice.js index.html; \
+    grep -q MarkCheckedWords ${OO}/sdkjs/word/sdk-all.js; \
+    gzip -kf9 index.html

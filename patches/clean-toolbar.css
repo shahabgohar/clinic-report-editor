@@ -1,0 +1,49 @@
+/* Modification of ONLYOFFICE Docs 10.0.0 (web-apps), 22 December 2026. SPDX-License-Identifier: AGPL-3.0-only
+ * Hides toolbar tabs and buttons a clinical report doesn't need. Styles only: nothing is taken out
+ * of the program, so on a new version the worst that happens is that a button shows again. */
+
+/* Whole tabs: Draw, Layout, References, Plugins. */
+.ribtab:has(> [data-tab="draw"]),
+.ribtab:has(> [data-tab="layout"]),
+.ribtab:has(> [data-tab="links"]),
+.ribtab:has(> [data-tab="plugins"]) { display: none !important; }
+
+/* Collaboration: keep comments, Display Mode, Previous and Next. */
+.panel[data-tab="review"] .group:has(> #btn-review-on),
+#btn-change-accept, #btn-change-reject,
+.panel[data-tab="review"] .group:has(> #slot-btn-compare),
+.panel[data-tab="review"] .group:has(> #slot-btn-mailrecepients),
+.panel[data-tab="review"] .separator:is(.review, .compare, .chat, .history) { display: none !important; }
+
+/* Insert: keep breaks, tables, images, comments, links and symbols. */
+#slot-btn-blankpage, #slot-btn-insshape, #slot-btn-inssmartart, #slot-btn-inschart, #slot-btn-insequation,
+.panel[data-tab="ins"] .group:has(.slot-headerfooter, .slot-pagenumbers),
+.panel[data-tab="ins"] .group:has(.slot-headerfooter, .slot-pagenumbers) + .separator,
+.panel[data-tab="ins"] .group:has(> #slot-btn-instext),
+.panel[data-tab="ins"] .group:has(> #slot-btn-instext) + .separator,
+.panel[data-tab="ins"] .group:has(#slot-btn-inssymbol) + .separator,
+.panel[data-tab="ins"] .group:has(> #slot-btn-controls) { display: none !important; }
+
+/* View: keep headings, zoom and the light or dark theme. */
+#slot-btn-multiple-pages, #slot-btn-dark-document,
+.panel[data-tab="view"] .group:has(#slot-chk-toolbar, #slot-chk-leftmenu, #slot-chk-rulers),
+.panel[data-tab="view"] .separator:is(.separator-theme, .separator-rulers) { display: none !important; }
+
+/* ONLYOFFICE's logo is its trademark, and its policy says a modified version must have its own look. */
+#header-logo, .asc-about-office { display: none !important; }
+.theme-light { --toolbar-header-document: #16325c !important; }
+.report-editor-name { color: #fff; font: bold 12px/28px Arial, Helvetica, sans-serif; padding: 0 10px 0 12px; white-space: nowrap; }
+
+/* The notices the licence asks for. */
+#report-editor-notice { text-decoration: underline; cursor: pointer; margin-right: 14px; white-space: nowrap; }
+.report-editor-about { max-width: 560px; margin: 0 auto; padding: 20px 24px 0; text-align: center; font: 12px/1.5 Arial, Helvetica, sans-serif; }
+.report-editor-about h2 { font-size: 15px; margin: 0 0 8px; }
+.report-editor-about p { margin: 0 0 8px; }
+.report-editor-dialog { margin: auto; width: 460px; max-width: 92vw; padding: 0; border: 0; border-radius: 8px; background: #fff; color: #1d2433; font: 13px/1.5 Arial, Helvetica, sans-serif; }
+.report-editor-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+.report-editor-dialog > div { padding: 18px 20px; }
+.report-editor-dialog h2 { font-size: 15px; margin: 0 0 8px; }
+.report-editor-dialog p { margin: 0 0 8px; }
+.report-editor-dialog a { color: #1d4ed8; text-decoration: underline; }
+.report-editor-about a { text-decoration: underline; }
+.report-editor-dialog button { margin-top: 6px; padding: 5px 14px; border: 1px solid #b8c0cc; border-radius: 4px; background: #f6f8fb; color: inherit; cursor: pointer; }
