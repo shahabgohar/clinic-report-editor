@@ -18,8 +18,9 @@ RUN git clone -q --depth 1 --filter=blob:none --sparse --branch v${OO_VERSION}.$
       https://github.com/ONLYOFFICE/sdkjs.git /sdkjs \
  && cd /sdkjs && git sparse-checkout set word common build configs vendor cell slide pdf visio
 COPY add-file.py /add-file.py
-COPY patches/check-marks.js /sdkjs/word/check-marks.js
+COPY patches/check-marks.js patches/keep-typing.js /sdkjs/word/
 RUN python /add-file.py /sdkjs/configs/word.json word/check-marks.js \
+ && python /add-file.py /sdkjs/configs/word.json word/keep-typing.js \
  && cd /sdkjs && PRODUCT_VERSION=${OO_VERSION} BUILD_NUMBER=${OO_BUILD} python build/build.py --product word \
  && cd deploy/sdkjs/word && gzip -k9 sdk-all.js sdk-all-min.js
 
@@ -40,5 +41,14 @@ RUN set -e; chmod 555 ${OO}/web-apps/modified-source ${OO}/web-apps/modified-sou
     sed -i -e 's#<title>[^<]*</title>#<title>Report editor</title>#' \
       -e 's#</head>#<link rel="stylesheet" href="resources/css/clean-toolbar.css"><script defer src="notice.js"></script></head>#' index.html; \
     grep -q '<title>Report editor</title>' index.html; grep -q clean-toolbar.css index.html; grep -q notice.js index.html; \
-    grep -q MarkCheckedWords ${OO}/sdkjs/word/sdk-all.js; \
+    grep -q MarkCheckedWords ${OO}/sdkjs/word/sdk-all.js; grep -q keptTyping ${OO}/sdkjs/word/sdk-all.js; \
     gzip -kf9 index.html
+
+# 3. The fonts, themes and script caches made now, not at every start. ONLYOFFICE's start script makes them and
+# then restarts its service, about 90 seconds in, and whatever was typed before that was lost. With custom fonts
+# mounted at start, set GENERATE_FONTS=true to make them again.
+RUN set -e; documentserver-generate-allfonts.sh true; cd ${OO}; \
+    find ./fonts -type f ! -name "*.*" -exec gzip -kf9 {} \; ; \
+    gzip -kf9 sdkjs/common/AllFonts.js sdkjs/slide/themes/themes.js; \
+    find sdkjs/common/Images -type f \( -name "*.js" -o -name "*.json" -o -name "*.bin" -o -name "*.svg" \) -exec gzip -kf9 {} \;
+ENV GENERATE_FONTS=false

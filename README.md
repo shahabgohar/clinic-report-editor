@@ -1,7 +1,7 @@
 # Report editor
 
 A modified version of ONLYOFFICE Docs Community Edition, for writing clinical reports in a web app.
-Three small patches on one fixed official version. `NOTICE.md` lists them with their dates.
+Small patches on one fixed official version. `NOTICE.md` lists them with their dates.
 
 ## Build and run
 
@@ -12,6 +12,10 @@ docker run -d -p 127.0.0.1:8080:80 -e JWT_ENABLED=true -e JWT_SECRET=... clinic-
 
 It takes the same settings and the same API calls as the official image. Only the word editor is
 changed; the spreadsheet, presentation, PDF and form editors inside the image are ONLYOFFICE's own.
+
+The fonts are set up when the image is built, so it is ready in seconds. If you mount extra fonts into
+`/var/www/onlyoffice/Data/custom-fonts`, start it with `-e GENERATE_FONTS=true` to set them up again
+(the service then restarts itself once, about 90 seconds after starting).
 
 ## The red line, for plugins
 

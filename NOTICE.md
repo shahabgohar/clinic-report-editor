@@ -14,6 +14,8 @@ ONLYOFFICE is a trademark of Ascensio System SIA. This version doesn't use its l
 | 22 December 2026 | A red wavy line under words a checker says are wrong, on this person's screen only | `patches/check-marks.js`: one file added to the word editor, on hook points already in ONLYOFFICE's source |
 | 22 December 2026 | Toolbar tabs and buttons hidden, the logo not shown, another header colour | `patches/clean-toolbar.css`: one style sheet added |
 | 22 December 2026 | These notices in the editor, its own name, and links to the licence and the source | `patches/notice.js`: one script added |
+| 22 December 2026 | With two or more people in a document, what is typed while the editor waits for a lock (after Enter, bold and the like) is kept and typed in order when the answer comes, instead of being thrown away; a key the server refuses is pressed again | `patches/keep-typing.js`: one file added to the word editor, wrapping five of its functions |
+| 22 December 2026 | Fonts, themes and script caches made when the image is built, not at every start, so the service no longer restarts itself about 90 seconds after starting | `Dockerfile`: ONLYOFFICE's own scripts, run at build time |
 
 ONLYOFFICE's own files are used as they are, except the title and two lines in the word editor's page
 (`index.html`), which load the style sheet and the script. The word editor (`sdkjs/word`) is put
