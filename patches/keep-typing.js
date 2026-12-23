@@ -1,5 +1,5 @@
 /*
- * Modification of ONLYOFFICE Docs 10.0.0 (sdkjs), 22 December 2026, for a clinic's report editor.
+ * Modification of ONLYOFFICE Docs 10.0.0 (sdkjs), 22 and 23 December 2026, for a clinic's report editor.
  * Based on ONLYOFFICE, copyright (C) Ascensio System SIA. This file is ours, and is published under
  * the same licence as the program it extends.
  *
@@ -11,6 +11,16 @@
  * that asked, as before; a key is then pressed again a moment later (up to four times, over about
  * four seconds), and what was typed after it follows it. Such a no comes mostly from ONLYOFFICE's own
  * list of locks, while it is still letting go of an earlier one.
+ *
+ * The same when two people write in one paragraph: for a moment after one of them presses Enter there, or
+ * makes words bold, ONLYOFFICE holds the paragraph for that person and threw away what the other typed in
+ * it. That is kept too, for up to four seconds, and typed as soon as the paragraph is free (23 December 2026).
+ *
+ * And a request for a lock that never got its answer. Each time ONLYOFFICE takes in someone else's change it
+ * tells the server to let go of all this window's locks, even when it has none. A request sent right behind
+ * that message was let go of with them, without an answer, so the editor stayed locked for ten seconds and
+ * what was typed was dropped. Now nothing is sent when there is nothing to let go of, and a request waits a
+ * moment when there is (23 December 2026).
  *
  * Kept: text from the keyboard, the keys the document acts on itself (Enter, Backspace, Delete, Tab,
  * the arrows, Home, End, Page Up and Page Down) and shortcuts that change the text, such as bold or
@@ -33,17 +43,23 @@
 		"SpecialOptionsNestTable", "InsertHyperlink", "VisitHyperlink"
 	];
 	const NOT_PRESSED_AGAIN = ["EditUndo", "EditRedo"];
+	const KEYS_THAT_CHANGE_TEXT = [8, 9, 13, 46];
 	const GIVE_UP_AFTER     = 10000; // ms
+	const WAIT_FOR_OTHERS   = 4000;  // ms
 	const TRY_AGAIN_AFTER   = [250, 500, 1000, 2000]; // ms, then it is left undone as ONLYOFFICE leaves it
+	const ASK_AFTER_LETTING_GO = 150; // ms
 
 	let held     = []; // [{at, notBefore, type}] in the order they were typed
 	let asking   = []; // when each lock request still waiting for its answer was sent
 	let pressing = null; // the key ONLYOFFICE is acting on now, if it may be pressed again: {logicDocument, key, tries}
 	let timer    = null;
 	let types    = null;
+	let hasLocks = false; // does the server hold any lock for this window?
+	let letGoAt  = 0;     // when this window last told the server to let go of its locks
 
 	// Counts only, for tests: never what was typed.
-	let counts = AscWord.keptTyping = {held : 0, typed : 0, dropped : 0, refused : 0, again : 0};
+	let counts = AscWord.keptTyping = {held : 0, typed : 0, dropped : 0, refused : 0, again : 0, waited : 0, askedLater : 0,
+		nothingToLetGo : 0};
 
 	function editorLocked()
 	{
@@ -59,6 +75,23 @@
 	function holding()
 	{
 		return held.length > 0 || waitingForLock();
+	}
+	// Is the paragraph the cursor is in held for someone else just now? Not asked where this person may not write
+	// at all (own-parts.js): there is nothing to wait for there.
+	function takenForNow()
+	{
+		let control       = window["editor"] && window["editor"].WordControl;
+		let logicDocument = control && control.m_oLogicDocument;
+		if (!logicDocument || (AscWord.mayWriteHere && !AscWord.mayWriteHere(logicDocument)))
+			return false;
+		let object = logicDocument.GetCurrentParagraph();
+		for (let step = 0; object && step < 30; ++step)
+		{
+			if (object.Lock && object.Lock.Is_Locked())
+				return true;
+			object = object.Parent || object.parent;
+		}
+		return false;
 	}
 	function hold(type)
 	{
@@ -83,6 +116,11 @@
 			let wait = held[0].notBefore - Date.now();
 			if (wait > 0)
 				return later(wait);
+			if (Date.now() - held[0].at < WAIT_FOR_OTHERS && takenForNow())
+			{
+				counts.waited++;
+				return later(50);
+			}
 
 			let item = held.shift();
 			try
@@ -110,14 +148,37 @@
 	}
 
 	// ------------------------------------------------------------- lock requests and their answers
+	let saveChanges = AscCommon.CDocsCoApi.prototype.saveChanges;
+	AscCommon.CDocsCoApi.prototype.saveChanges = function(changes, deleteIndex, additionalInfo, canUnlockDocument, canReleaseLocks)
+	{
+		if (canReleaseLocks)
+			hasLocks = false;
+		return saveChanges.apply(this, arguments);
+	};
+	let unLockDocument = AscCommon.CDocsCoApi.prototype.unLockDocument;
+	AscCommon.CDocsCoApi.prototype.unLockDocument = function(isSave, canUnlockDocument, deleteIndex, canReleaseLocks)
+	{
+		if (!hasLocks && !isSave && !canUnlockDocument && (null === deleteIndex || undefined === deleteIndex))
+		{
+			counts.nothingToLetGo++;
+			return;
+		}
+		if (canReleaseLocks)
+			hasLocks = false;
+		letGoAt = Date.now();
+		return unLockDocument.apply(this, arguments);
+	};
+
 	let askLock = AscCommon.CDocsCoApi.prototype.askLock;
 	AscCommon.CDocsCoApi.prototype.askLock = function(ids, callback)
 	{
-		let sent = Date.now(), from = pressing;
+		let me = this, sent = Date.now(), from = pressing;
 		asking.push(sent);
-		return askLock.call(this, ids, function(result)
+		function answered(result)
 		{
 			let refused   = !!(result && result["error"]);
+			if (!refused || "Timed out" === result["error"])
+				hasLocks = true;
 			let takenBack = refused && editorLocked(); // ONLYOFFICE takes the action back only while it is locked
 			if (refused)
 				counts.refused++;
@@ -144,7 +205,13 @@
 				if (held.length)
 					Promise.resolve().then(typeHeld);
 			}
-		});
+		}
+
+		let wait = letGoAt + ASK_AFTER_LETTING_GO - sent;
+		if (wait <= 0)
+			return askLock.call(this, ids, answered);
+		counts.askedLater++;
+		setTimeout(function() { askLock.call(me, ids, answered); }, wait);
 	};
 
 	// --------------------------------------------------------------------------------------- text
@@ -159,7 +226,7 @@
 
 	api.asc_enterText = function(value)
 	{
-		if (!holding())
+		if (!holding() && !takenForNow())
 			return enterText.call(this, value);
 
 		let me = this, text = copyOf(value);
@@ -168,7 +235,7 @@
 	};
 	api.asc_correctEnterText = function(oldValue, newValue)
 	{
-		if (!holding())
+		if (!holding() && !takenForNow())
 			return correctEnterText.call(this, oldValue, newValue);
 
 		// As ONLYOFFICE's input box does: if the correction can't be made, the new text is typed.
@@ -186,7 +253,8 @@
 	{
 		return names.map(function(name) { return Asc.c_oAscDocumentShortcutType[name]; });
 	}
-	// What kind of key it is: null for keys left as they are, else {again} (may it be pressed again).
+	// What kind of key it is: null for keys left as they are, else {again, changes} (may it be pressed again, and
+	// does it change the text).
 	function kindOf(logicDocument, e)
 	{
 		if (45 === e.KeyCode || (46 === e.KeyCode && e.ShiftKey)) // Insert, Shift+Delete: copy, cut, paste
@@ -197,9 +265,13 @@
 
 		let type = logicDocument.Api.getShortcut(e);
 		if (type)
-			return types.leftAlone.indexOf(type) < 0 ? {again : types.notAgain.indexOf(type) < 0} : null;
+		{
+			let again = types.notAgain.indexOf(type) < 0;
+			return types.leftAlone.indexOf(type) < 0 ? {again : again, changes : again} : null;
+		}
 
-		return KEYS_THE_DOCUMENT_ACTS_ON.indexOf(e.KeyCode) >= 0 ? {again : true} : null;
+		return KEYS_THE_DOCUMENT_ACTS_ON.indexOf(e.KeyCode) < 0 ? null
+			: {again : true, changes : KEYS_THAT_CHANGE_TEXT.indexOf(e.KeyCode) >= 0};
 	}
 	function keyOf(e)
 	{
@@ -237,7 +309,7 @@
 	CDocument.prototype.OnKeyDown = function(e)
 	{
 		let kind = kindOf(this, e);
-		if (kind && holding())
+		if (kind && (holding() || (kind.changes && takenForNow())))
 		{
 			let logicDocument = this, key = keyOf(e);
 			hold(function() { press(logicDocument, key, 0); });

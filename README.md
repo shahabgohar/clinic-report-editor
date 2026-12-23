@@ -43,6 +43,31 @@ each word keeps its writer. Keep earlier versions of the document if the deleted
 Typing in a part a content control locks (`sdtContentLocked` or `contentLocked`) shows "This part comes
 from the template, so it can't be changed here." by the cursor for four seconds.
 
+## Each writes only their own parts
+
+In a document several people write, the app that opens the editor can say which parts each may change, in
+the signed settings:
+
+```js
+document.permissions.ownParts = {
+  startTag: "part:",                    // a part starts at a content control whose tag starts with this
+  own: ["intro", "results"],            // the rest of the tag: the parts this person may change
+  notes: { summary: "Kit writes this part." }  // what the tip says in the others (optional)
+};
+```
+
+and again while the document is open, when a part changes hands:
+
+```js
+Asc.plugin.executeMethod("SetOwnParts", [{ startTag, own, notes }], done);
+```
+
+Everything else can be read, searched, copied and commented on, but not changed. A plugin that lists
+`onReportEditorOthersChange` in its events is told when someone else's change arrives in one of this
+person's parts: `{ from, part }`. The lock runs in the person's browser, so it stops mistakes, not someone
+who changes the page's own code: check each saved file as well. Without `ownParts` nothing is different,
+and with one that can't be read nothing can be changed.
+
 ## Black text while writing
 
 With tracked changes on, set `editorConfig.customization.review.reviewDisplay` to `"simple"`: everyone's

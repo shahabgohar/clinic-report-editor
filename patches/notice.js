@@ -1,4 +1,4 @@
-/* Modification of ONLYOFFICE Docs 10.0.0 (web-apps), 22 December 2026. SPDX-License-Identifier: AGPL-3.0-only
+/* Modification of ONLYOFFICE Docs 10.0.0 (web-apps), 22 to 24 December 2026. SPDX-License-Identifier: AGPL-3.0-only
  *
  * The notices ONLYOFFICE's licence and trademark policy ask a modified version to show: who made the
  * original, that this copy is modified and when, the licence, where to get this copy's source, and
@@ -9,11 +9,11 @@
   // Change these with every release.
   var NAME = "Report editor";
   var BASED_ON = "ONLYOFFICE Docs 10.0.0";
-  var MODIFIED_ON = "22 December 2026";
+  var MODIFIED_ON = "between 22 and 24 December 2026";
   var SOURCE = "../../../modified-source/index.html";
 
   var WORDS = '<h2 id="report-editor-title">' + NAME + "</h2>" +
-    "<p>This is a modified version of " + BASED_ON + ". It is based on the original ONLYOFFICE software developed by Ascensio System SIA, and was modified on " + MODIFIED_ON + ". It is not the original software, and Ascensio System SIA has not approved or endorsed it.</p>" +
+    "<p>This is a modified version of " + BASED_ON + ". It is based on the original ONLYOFFICE software developed by Ascensio System SIA, and was modified " + MODIFIED_ON + ". It is not the original software, and Ascensio System SIA has not approved or endorsed it.</p>" +
     "<p>It is free software under the GNU Affero General Public License, version 3, with ONLYOFFICE's additional terms. It comes with no warranty.</p>" +
     '<p><a href="' + SOURCE + '" target="_blank" rel="noopener">The licence, and the source code of this version</a></p>' +
     "<p>ONLYOFFICE is a trademark of Ascensio System SIA.</p>";
